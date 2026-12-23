@@ -1,6 +1,10 @@
 # project-standards-template
 
+仓库地址：https://github.com/Mr-cjf/project-standards-template
+
 通用项目规范模板仓库：把 Agent 协作入口、工程规范、版本与需求文档制度、Git 提交技能和初始化脚本维护在一处，用一次性初始化把同一套标准落到任意新项目或既有项目。仓库本身不绑定具体语言、框架、数据库、云平台或业务领域。
+
+适合想为单个项目或团队多个项目统一 Agent 协作入口、Git 提交规范、需求与分支制度的人使用，新项目与既有项目均可接入。
 
 ## 仓库包含什么
 
@@ -11,6 +15,20 @@
 - **初始化模板**：`templates/` 是写入目标项目的入口文件与配置清单，源内容与根入口、主题规范保持一致。
 - **初始化与校验脚本**：`scripts/init.ps1`（PowerShell 7+ 与 Windows PowerShell 5.1 兼容）与 `scripts/init.sh`（POSIX 环境需 bash）负责渲染；`scripts/verify-template.ps1` 与 `scripts/verify-template.sh` 负责只读自检。
 - **编辑器与忽略约定**：`.editorconfig`、`.gitattributes`、`.gitignore`。
+
+## 获取仓库
+
+```bash
+git clone https://github.com/Mr-cjf/project-standards-template.git
+```
+
+以下命令均在克隆后的模板仓库根目录执行。
+
+## 运行环境
+
+- **PowerShell**：`scripts/init.ps1` 与 `scripts/verify-template.ps1` 兼容 Windows PowerShell 5.1 及以上与 PowerShell 7+。
+- **bash**：`scripts/init.sh`、`scripts/verify-template.sh` 以及提交技能中的 `scripts/git-context` 需要 bash；Windows 上可使用 Git Bash。
+- **自检的可选依赖**：`verify-template` 使用的 `git`、`bash`、`pwsh`/`powershell` 缺失时，对应检查降级为 WARN 并计入「本次未覆盖」清单，不判失败；需要完整覆盖时先安装并加入 PATH 后重跑。
 
 ## 快速开始
 
@@ -49,15 +67,36 @@ pwsh -NoProfile -File .\scripts\verify-template.ps1 -TargetPath 'C:\work\my-proj
 ```
 
 ```bash
-git -C /c/work/my-project diff --check
 bash scripts/verify-template.sh --target /c/work/my-project
 ```
+
+若目标项目已经是 Git 仓库，还可以用 `git -C /c/work/my-project diff --check` 检查空白问题；初始化脚本不会执行 `git init`，目标目录尚未初始化 Git 时跳过这条命令即可。
 
 也可以在任意目录用模板仓库的绝对路径调用，与初始化脚本打印的下一步命令一致：
 
 ```bash
 bash /c/work/project-standards-template/scripts/verify-template.sh --target /c/work/my-project
 ```
+
+## 初始化后会得到什么
+
+初始化脚本把渲染结果写入目标项目（下表以默认文档目录 `docs` 为例，实际目录由 `-DocsRoot`/`--docs-root` 决定）：
+
+- **根入口与说明**：`AGENTS.md`（任务分诊与协作流程入口）、`CLAUDE.md`、`GEMINI.md`、`CODEX.md`、`OPENCODE.md`、`CONTRIBUTING.md`、`README.md`。
+- **项目配置**：`.project-standards.yml`，登记项目元数据与命令；未传验证命令时 `verify_command` 只有未声明提示，需补充项目实际命令。
+- **编辑器与忽略约定**：`.editorconfig`、`.gitattributes`、`.gitignore`。
+- **主题规范**：`docs/standards/README.md`、`workspace.md`、`git-workflow.md`、`verification.md`、`configuration-release.md`、`external-integrations.md`；提供 `-MigrationsDir`/`--migrations-dir` 时额外生成 `docs/standards/migration-immutability.md`。
+- **版本与需求制度**：`docs/versions/README.md` 与 `docs/versions/_template.md`。
+- **提交技能**：`.agents/skills/git-commit/` 下的 `SKILL.md`、`references/branch-and-docs-rules.md`、`references/commit-message-template.md`、`references/project-detection.md` 与 `scripts/git-context`。
+- **不会生成**：`scripts/` 与 `templates/` 不复制到目标项目；迁移目录和迁移脚本也不创建，只在配置中登记。
+
+## 只借用部分规范或技能
+
+不运行初始化脚本、想手工复制部分内容时，请注意模板源文件本身带有未渲染的占位符与条件块，直接拷贝会残留模板语法：
+
+- 主题规范（`docs/standards/`）与提交技能（`.agents/skills/git-commit/`）中含有 `{{DOCS_ROOT}}`、`{{DEFAULT_BRANCH}}`、`{{PROTECTED_BRANCHES}}`、`{{VERIFY_COMMAND}}` 等占位符，以及 `standards:if-*` / `standards:endif` 条件块标记。手工复制时需按下文[占位符](#占位符)登记表逐项替换为项目实际值，并删除不适用条件块的分支与标记。
+- `AGENTS.md` 是任务分诊入口，单独复制会留下指向 `docs/standards/`、`docs/versions/` 与提交技能的死链。
+- 更稳妥的做法仍是先用 `init` 脚本渲染到目标项目，再删除不需要的目录或文件。
 
 ## 初始化参数
 
@@ -142,3 +181,7 @@ PowerShell 还接受 `-ProtectedBranches 'main','release/*'` 形式的数组。P
 - 新增占位符必须同时登记到 `templates/project-config.example.yml` 与两个初始化脚本、两个校验脚本，并在本文件说明；否则校验会硬失败。
 - 新增或调整泄漏规则、硬失败关键词时，规则来源在 `verify-template.ps1` 与 `verify-template.sh` 中成对维护；校验脚本自身不得包含字面连续关键词。
 - 提交前运行 `bash -n scripts/init.sh scripts/verify-template.sh`、PowerShell 语法解析与两个 `verify-template` 脚本；若仓库已纳入 Git，再用 `git diff --check` 检查空白问题。
+
+## 许可证
+
+本仓库暂未声明许可证。
