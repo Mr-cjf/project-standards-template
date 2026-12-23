@@ -184,4 +184,4 @@ PowerShell 还接受 `-ProtectedBranches 'main','release/*'` 形式的数组。P
 
 ## 许可证
 
-本仓库暂未声明许可证。
+本仓库采用 [MIT License](./LICENSE) 许可，Copyright (c) 2026 Mr-cjf。
