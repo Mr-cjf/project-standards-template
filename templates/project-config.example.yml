@@ -1,0 +1,24 @@
+# 项目规范配置示例：同时用作模板占位符清单。
+# scripts/init.* 用这里登记的占位符清单渲染模板，并生成目标项目的 .project-standards.yml。
+# 本文件只允许非敏感的项目元数据和命令；凭据、密钥、带凭据的 URL 一律不得写入，
+# 初始化参数出现这类具体值时脚本会拒绝执行。
+
+project_name: "{{PROJECT_NAME}}"
+project_description: "{{PROJECT_DESCRIPTION}}"
+
+default_branch: "{{DEFAULT_BRANCH}}"
+# 占位符登记：文档中展示的可读保护分支名单（由 PROTECTED_BRANCHES 渲染）为 {{PROTECTED_BRANCHES}}。
+protected_branches: [{{PROTECTED_BRANCHES_YAML}}]
+integration_branch: "{{INTEGRATION_BRANCH}}"
+compare_baseline: "{{COMPARE_BASELINE}}"
+
+verify_command: "{{VERIFY_COMMAND}}"
+# 整数秒；默认 180，可在目标项目中覆盖。
+verify_budget_seconds: {{VERIFY_BUDGET_SECONDS}}
+docs_root: "{{DOCS_ROOT}}"
+
+# 迁移模块为可选模块，仅在初始化时提供了 MigrationsDir 才启用。
+migrations_dir: "{{MIGRATIONS_DIR}}"
+migration_checksum_table: "{{MIGRATION_CHECKSUM_TABLE}}"
+migration_runner: "{{MIGRATION_RUNNER}}"
+db_preview_command: "{{DB_PREVIEW_COMMAND}}"
